@@ -1,0 +1,30 @@
+
+# Python virtual environments
+venv/
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Node.js dependencies
+node_modules/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Hugging Face and model caches
+.cache/
+**/.cache/
+
+# Training checkpoints - unnecessary for inference
+results/**/optimizer.pt
+results/**/scheduler.pt
+results/**/rng_state.pth
+results/**/scaler.pt
+results/**/training_args.bin
+
+# Hugging Face local metadata
+results/__huggingface_repos__.json
