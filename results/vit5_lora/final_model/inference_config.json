@@ -1,0 +1,15 @@
+{
+  "base_model": "VietAI/vit5-base",
+  "base_model_commit": "2209a38d735ede63e88f5aa52bcdc11a05a37b85",
+  "prefix": "summarize: ",
+  "text_normalization": "Unicode NFC, collapse whitespace",
+  "max_source_length": 1024,
+  "generation": {
+    "num_beams": 4,
+    "length_penalty": 1.2,
+    "no_repeat_ngram_size": 3,
+    "max_new_tokens": 128,
+    "early_stopping": true,
+    "use_cache": true
+  }
+}

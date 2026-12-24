@@ -6,34 +6,33 @@ import './App.css'
 function App() {
   const [text, setText] = useState('')
   const [mode, setMode] = useState('both')
-  const [topK, setTopK] = useState('')
   const [summary, setSummary] = useState({})
   const [loading, setLoading] = useState(false)
 
   const handleSubmit = async (e) => {
     e.preventDefault()
     setLoading(true)
+
     try {
       const payload = {
         text,
         mode
       }
 
-      // Keep the original API logic unchanged
-      if (topK && (mode === 'extractive' || mode === 'both')) {
-        payload.top_k = parseInt(topK)
-      }
-
       const response = await axios.post(
         'http://localhost:8000/summarize',
         payload
       )
+
       setSummary(response.data)
     } catch (error) {
       console.error(error)
-      setSummary({ error: 'Error occurred' })
+      setSummary({
+        error: 'An error occurred. Please try again.'
+      })
+    } finally {
+      setLoading(false)
     }
-    setLoading(false)
   }
 
   const copySummary = async (content) => {
@@ -44,121 +43,94 @@ function App() {
     }
   }
 
+  const wordCount = (content) => {
+    return content.trim()
+      ? content.trim().split(/\s+/).length
+      : 0
+  }
+
   return (
     <div className="app-shell">
-      {/* Decorative background */}
-      <div className="background-decoration">
-        <span className="bubble bubble-one"></span>
-        <span className="bubble bubble-two"></span>
-        <span className="bubble bubble-three"></span>
-        <span className="bubble bubble-four"></span>
-        <span className="sparkle sparkle-one">✦</span>
-        <span className="sparkle sparkle-two">✧</span>
-        <span className="sparkle sparkle-three">✦</span>
-        <span className="sparkle sparkle-four">✧</span>
-      </div>
 
-      {/* Navigation */}
-      <header className="topbar">
-        <div className="brand">
-          <div className="brand-icon">✦</div>
-          <span>LumiSum</span>
-        </div>
+      {/* Header */}
 
-        <nav className="nav-links">
-          <a href="#summarizer" className="nav-link active">
-            <span>✦</span> Tóm tắt văn bản
-          </a>
-          <a href="#about" className="nav-link">
-            <span>ⓘ</span> Giới thiệu
-          </a>
-        </nav>
+      <header className="page-header">
+        <h1>
+          Vietnamese News <span>Summarization</span>
+        </h1>
 
-        <div className="topbar-right">
-          <span className="language-pill">◎ Tiếng Việt</span>
-          <div className="profile-icon">♙</div>
-        </div>
+        <p></p>
       </header>
 
-      {/* Hero */}
-      <section className="hero">
-        <div className="hero-content">
-          <div className="hero-eyebrow">
-            <span className="eyebrow-line"></span>
-            AI-POWERED TEXT SUMMARIZATION
-            <span className="eyebrow-line"></span>
-          </div>
+      {/* Main Workspace */}
 
-          <h1>
-            Biến văn bản dài
-            <span> thành ý chính</span>
-          </h1>
-
-          <p className="hero-description">
-            Tóm tắt thông minh, tiết kiệm thời gian và nắm bắt thông tin dễ dàng.
-          </p>
-
-          <div className="hero-features">
-            <span>✧ Nhanh chóng</span>
-            <i>✦</i>
-            <span>✧ Chính xác</span>
-            <i>✦</i>
-            <span>✧ Thông minh</span>
-          </div>
-        </div>
-      </section>
-
-      {/* Main workspace */}
       <main className="workspace" id="summarizer">
-        <form onSubmit={handleSubmit}>
-          {/* Mode selector */}
-          <div className="mode-selector">
-            <button
-              type="button"
-              className={`mode-option ${mode === 'extractive' ? 'selected' : ''}`}
-              onClick={() => setMode('extractive')}
-            >
-              <span className="mode-icon">▤</span>
-              Extractive
-            </button>
 
-            <button
-              type="button"
-              className={`mode-option ${mode === 'abstractive' ? 'selected' : ''}`}
-              onClick={() => setMode('abstractive')}
-            >
-              <span className="mode-icon">✧</span>
-              Abstractive
-            </button>
+        {/* Input Panel */}
 
-            <button
-              type="button"
-              className={`mode-option ${mode === 'both' ? 'selected' : ''}`}
-              onClick={() => setMode('both')}
-            >
-              <span className="mode-icon">✦</span>
-              Both
-            </button>
+        <section className="panel input-panel">
+
+          <div className="panel-header">
+            <div>
+              <h2>Original Text</h2>
+              <p>Enter the article you want to summarize.</p>
+            </div>
+
+            <span className="panel-badge">INPUT</span>
           </div>
 
-          {/* Input section */}
-          <section className="input-section">
-            <div className="section-heading">
-              <div className="heading-icon input-heading-icon">▤</div>
-              <h2>Văn bản đầu vào</h2>
+          <form onSubmit={handleSubmit}>
+
+            {/* Mode Selector */}
+
+            <div className="mode-selector">
+              <button
+                type="button"
+                className={`mode-option ${
+                  mode === 'extractive' ? 'selected' : ''
+                }`}
+                onClick={() => setMode('extractive')}
+              >
+                Extractive
+              </button>
+
+              <button
+                type="button"
+                className={`mode-option ${
+                  mode === 'abstractive' ? 'selected' : ''
+                }`}
+                onClick={() => setMode('abstractive')}
+              >
+                Abstractive
+              </button>
+
+              <button
+                type="button"
+                className={`mode-option ${
+                  mode === 'both' ? 'selected' : ''
+                }`}
+                onClick={() => setMode('both')}
+              >
+                Both
+              </button>
             </div>
+
+            {/* Text Input */}
 
             <div className="textarea-wrapper">
               <textarea
                 id="text"
                 value={text}
                 onChange={(e) => setText(e.target.value)}
-                placeholder="Nhập hoặc dán văn bản cần tóm tắt vào đây..."
+                placeholder="Paste your Vietnamese news article here..."
                 required
               />
 
               <div className="textarea-footer">
-                <span>{text.length.toLocaleString('vi-VN')} ký tự</span>
+                <span>
+                  {wordCount(text).toLocaleString('en-US')} words
+                </span>
+
                 <button
                   type="button"
                   className="clear-button"
@@ -168,29 +140,14 @@ function App() {
                   }}
                   disabled={!text}
                 >
-                  ✕ Xóa văn bản
+                  Clear text
                 </button>
               </div>
             </div>
 
-            {/* Options */}
+            {/* Submit Button */}
+
             <div className="input-options">
-              {(mode === 'extractive' || mode === 'both') && (
-                <div className="top-k-control">
-                  <span className="settings-icon">⚙</span>
-                  <label htmlFor="topK">
-                    Top K <span>(số câu trích xuất, để trống = tự động)</span>
-                  </label>
-                  <input
-                    id="topK"
-                    type="number"
-                    value={topK}
-                    onChange={(e) => setTopK(e.target.value)}
-                    min="1"
-                    placeholder="Auto"
-                  />
-                </div>
-              )}
 
               <button
                 type="submit"
@@ -200,92 +157,111 @@ function App() {
                 {loading ? (
                   <>
                     <span className="loading-spinner"></span>
-                    Đang tóm tắt...
+                    Summarizing...
                   </>
                 ) : (
                   <>
-                    <span className="button-sparkle">✦</span>
-                    Tóm tắt văn bản
-                    <span className="button-arrow">→</span>
+                    Summarize Text
+                    <span className="button-arrow"></span>
                   </>
                 )}
               </button>
-            </div>
-          </section>
-        </form>
 
-        {/* Results */}
-        {Object.keys(summary).length > 0 && (
-          <section className="results-section">
-            <div className="results-heading">
-              <div className="heading-icon results-heading-icon">▥</div>
-              <div>
-                <h2>Kết quả tóm tắt</h2>
-                <p>Nội dung được xử lý bởi mô hình AI</p>
-              </div>
             </div>
 
-            {summary.error && (
-              <div className="error-message">
-                <span>!</span>
-                {summary.error}
+          </form>
+        </section>
+
+        {/* Output Panel */}
+
+        <section className="panel output-panel">
+
+          <div className="panel-header">
+            <div>
+              <h2>Summary</h2>
+              <p>AI-generated summary of your article.</p>
+            </div>
+
+            <span className="panel-badge output-badge">OUTPUT</span>
+          </div>
+
+          {summary.error && (
+            <div className="error-message">
+              {summary.error}
+            </div>
+          )}
+
+          <div className="summary-content">
+
+            {summary.extractive && (
+              <article className="summary-result">
+                <div className="summary-card-header">
+                  <h3>Extractive Summary</h3>
+
+                  <button
+                    type="button"
+                    className="copy-button"
+                    onClick={() => copySummary(summary.extractive)}
+                  >
+                    Copy
+                  </button>
+                </div>
+
+                <p className="summary-text">
+                  {summary.extractive}
+                </p>
+
+                <div className="summary-word-count">
+                  {wordCount(summary.extractive)} words
+                </div>
+              </article>
+            )}
+
+            {summary.abstractive && (
+              <article className="summary-result">
+                <div className="summary-card-header">
+                  <h3>Abstractive Summary</h3>
+
+                  <button
+                    type="button"
+                    className="copy-button"
+                    onClick={() => copySummary(summary.abstractive)}
+                  >
+                    Copy
+                  </button>
+                </div>
+
+                <p className="summary-text">
+                  {summary.abstractive}
+                </p>
+
+                <div className="summary-word-count">
+                  {wordCount(summary.abstractive)} words
+                </div>
+              </article>
+            )}
+
+            {Object.keys(summary).length === 0 && (
+              <div className="empty-state">
+                <div className="empty-state-icon">Aa</div>
+
+                <h3>Your summary will appear here</h3>
+
+                <p>
+                  Enter your Vietnamese news article and click
+                  Summarize Text to get started.
+                </p>
               </div>
             )}
 
-            <div className="summary-grid">
-              {summary.extractive && (
-                <article className="summary-card extractive-card">
-                  <div className="summary-card-header">
-                    <div className="summary-title">
-                      <div className="summary-icon extractive-icon">▤</div>
-                      <h3>Extractive Summary</h3>
-                    </div>
+          </div>
 
-                    <button
-                      type="button"
-                      className="copy-button"
-                      onClick={() => copySummary(summary.extractive)}
-                    >
-                      ▢ Sao chép
-                    </button>
-                  </div>
+        </section>
 
-                  <p className="summary-text">{summary.extractive}</p>
-                </article>
-              )}
-
-              {summary.abstractive && (
-                <article className="summary-card abstractive-card">
-                  <div className="summary-card-header">
-                    <div className="summary-title">
-                      <div className="summary-icon abstractive-icon">✦</div>
-                      <h3>Abstractive Summary</h3>
-                    </div>
-
-                    <button
-                      type="button"
-                      className="copy-button"
-                      onClick={() => copySummary(summary.abstractive)}
-                    >
-                      ▢ Sao chép
-                    </button>
-                  </div>
-
-                  <p className="summary-text">{summary.abstractive}</p>
-                </article>
-              )}
-            </div>
-          </section>
-        )}
       </main>
 
-      {/* Footer */}
-      <footer className="footer" id="about">
-        <span className="footer-star">✦</span>
-        <span>Powered by PhoBERT &amp; ViT5</span>
-        <span className="footer-star">✦</span>
-        <p>Intelligent Vietnamese Text Summarization</p>
-      </footer>
+      {/* Simple Footer */}
+
     </div>
   )
 }
